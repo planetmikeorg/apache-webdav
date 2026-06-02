@@ -1,0 +1,32 @@
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "apache-webdav.fullname" . }}
+  labels:
+    {{- include "apache-webdav.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "apache-webdav.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  ingress:
+    - fromEntities:
+{{- range .Values.ciliumNetworkPolicy.fromEntities }}
+        - {{ . }}
+{{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .Values.service.port | quote }}
+              protocol: TCP
+  egress:
+{{- if .Values.ciliumNetworkPolicy.allowAllEgress }}
+    - toEntities:
+        - all
+{{- else }}
+    - toEntities:
+{{- range .Values.ciliumNetworkPolicy.egressToEntities }}
+        - {{ . }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,18 @@
+{{- if .Values.f5.tlsProfile.enabled }}
+apiVersion: cis.f5.com/v1
+kind: TLSProfile
+metadata:
+  name: {{ .Values.f5.tlsProfile.name | default (printf "%s-tls" (include "apache-webdav.fullname" .)) }}
+  labels:
+    {{- include "apache-webdav.labels" . | nindent 4 }}
+spec:
+  hosts:
+    - {{ .Values.f5.virtualServer.host | quote }}
+  tls:
+    termination: {{ .Values.f5.tlsProfile.termination | quote }}
+    clientSSL: {{ .Values.f5.tlsProfile.clientSSL | quote }}
+    {{- if .Values.f5.tlsProfile.serverSSL }}
+    serverSSL: {{ .Values.f5.tlsProfile.serverSSL | quote }}
+    {{- end }}
+    reference: {{ .Values.f5.tlsProfile.reference | quote }}
+{{- end }}

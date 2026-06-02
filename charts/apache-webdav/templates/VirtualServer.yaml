@@ -1,0 +1,26 @@
+{{- if .Values.f5.virtualServer.enabled }}
+apiVersion: cis.f5.com/v1
+kind: VirtualServer
+metadata:
+  name: {{ .Values.f5.virtualServer.name | default (include "apache-webdav.fullname" .) }}
+  labels:
+    {{- include "apache-webdav.labels" . | nindent 4 }}
+spec:
+  host: {{ .Values.f5.virtualServer.host | quote }}
+  virtualServerAddress: {{ .Values.f5.virtualServer.address | quote }}
+  virtualServerHTTPPort: {{ .Values.f5.virtualServer.httpPort }}
+  virtualServerHTTPSPort: {{ .Values.f5.virtualServer.httpsPort }}
+  snat: {{ .Values.f5.virtualServer.snat | quote }}
+  pools:
+    - path: /
+      service: {{ include "apache-webdav.fullname" . }}
+      servicePort: {{ .Values.service.port }}
+      monitor:
+        type: {{ .Values.f5.virtualServer.monitor.type | quote }}
+        interval: {{ .Values.f5.virtualServer.monitor.interval }}
+        timeout: {{ .Values.f5.virtualServer.monitor.timeout }}
+        send: {{ .Values.f5.virtualServer.monitor.send | quote }}
+  {{- if .Values.f5.tlsProfile.enabled }}
+  tlsProfileName: {{ .Values.f5.tlsProfile.name | default (printf "%s-tls" (include "apache-webdav.fullname" .)) | quote }}
+  {{- end }}
+{{- end }}

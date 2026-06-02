@@ -1,0 +1,23 @@
+DavLockDB "/var/lib/dav/lockdb"
+
+Alias /webdav /var/www/dav
+
+<Directory "/var/www/dav">
+    Dav On
+    Options Indexes
+    AllowOverride None
+
+    AuthType Basic
+    AuthName "WebDAV"
+    AuthBasicProvider file
+    AuthUserFile /etc/httpd/auth/webdav.htpasswd
+    AuthGroupFile /etc/httpd/auth/groups
+
+    <Limit GET HEAD OPTIONS PROPFIND>
+        __READ_REQUIRE__
+    </Limit>
+
+    <LimitExcept GET HEAD OPTIONS PROPFIND>
+        __WRITE_REQUIRE__
+    </LimitExcept>
+</Directory>

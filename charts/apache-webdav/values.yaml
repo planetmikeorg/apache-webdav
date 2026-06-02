@@ -1,0 +1,74 @@
+replicaCount: 1
+
+image:
+  repository: apache-webdav
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+serviceAccount:
+  create: true
+  name: ""
+
+ldap:
+  enabled: true
+  server: ldap.example.com
+  baseDN: dc=example,dc=com
+  userAttribute: uid
+  bindDN: ""
+  bindPassword: ""
+
+access:
+  readOnlyGroupsDN: []
+  readWriteGroupsDN: []
+  readOnlyUsersDN: []
+  readWriteUsersDN: []
+
+storage:
+  mounts:
+    - name: primary
+      existingClaim: priomary
+      mountPath: /var/www/dav/primary
+    - name: eom
+      existingClaim: eom
+      mountPath: /var/www/dav/eom
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+f5:
+  virtualServer:
+    enabled: false
+    name: ""
+    host: webdav.example.com
+    address: 10.0.0.10
+    httpPort: 80
+    httpsPort: 443
+    snat: auto
+    monitor:
+      type: http
+      interval: 5
+      timeout: 16
+      send: "GET / HTTP/1.1\\r\\nHost: webdav.example.com\\r\\nConnection: close\\r\\n\\r\\n"
+  tlsProfile:
+    enabled: false
+    name: ""
+    termination: edge
+    clientSSL: /Common/clientssl
+    serverSSL: ""
+    reference: bigip
+
+ciliumNetworkPolicy:
+  enabled: false
+  fromEntities:
+    - cluster
+  allowAllEgress: true
+  egressToEntities: []
